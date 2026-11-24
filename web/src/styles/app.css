@@ -1,0 +1,27 @@
+/* Tambahan khusus versi SPA (tidak ada di versi HTML statis). */
+
+/* Tautan header yang aktif: Riwayat pesanan dan Keranjang */
+.mainbar__link.is-active { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; font-weight: 600; color: var(--ink); }
+.mainbar__link.is-active::after { content: ""; align-self: stretch; height: 2px; background: var(--brand); }
+.cart-btn.is-active { border-color: var(--ink); font-weight: 600; }
+
+/* Menu akun */
+.account { position: relative; }
+.account__btn { font-size: 14.5px; }
+.account__menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; min-width: 240px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(20, 26, 23, .08); padding: 6px; display: flex; flex-direction: column; }
+.account__who { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.account__who strong { font-size: 14.5px; font-weight: 600; }
+.account__who span { font-size: 13px; color: var(--muted); }
+.account__menu a, .account__menu button { text-align: left; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 14.5px; color: var(--ink); }
+.account__menu a:hover, .account__menu button:hover { background: var(--tint); }
+
+/* Tombol yang sedang memproses */
+.btn[aria-busy="true"] { opacity: .7; cursor: progress; }
+.btn:disabled { cursor: not-allowed; }
+
+/* Pesan galat formulir */
+.form-error { border: 1px solid #f0c9c1; background: #fbf1ef; color: var(--danger); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; }
+
+@media (max-width: 760px) {
+  .mainbar__link.is-active.mainbar__link--hide-sm { display: none; }
+}

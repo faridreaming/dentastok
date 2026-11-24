@@ -1,0 +1,102 @@
+/* Bantuan: halaman baru tanpa frame Figma, memakai token dan komponen yang sama dengan halaman lain. */
+.pg-bantuan {
+
+.help { display: flex; flex-direction: column; gap: 32px; padding-top: 40px; }
+.help__head { display: flex; flex-direction: column; gap: 8px; }
+.help__title { font-size: 40px; font-weight: 600; line-height: 1.08; letter-spacing: -0.8px; }
+.help__lead { font-size: 16px; color: var(--ink-2); }
+
+.help__body { display: flex; align-items: flex-start; gap: 32px; }
+
+/* ---------- Navigasi samping ---------- */
+.help__nav { position: sticky; top: 24px; width: 300px; flex: none; display: flex; flex-direction: column; padding: 8px; }
+.help__nav-title { padding: 12px 12px 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.help__nav a { padding: 10px 12px; border-radius: var(--radius-sm); font-size: 14.5px; color: var(--ink-2); }
+.help__nav a:hover { background: var(--tint); color: var(--ink); }
+.help__nav a.is-active { background: var(--tint); color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--brand); }
+.help__contact { display: flex; flex-direction: column; gap: 2px; margin: 8px 4px 4px; padding: 14px 12px 8px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.help__contact strong { font-size: 14.5px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+
+.help__content { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+
+/* ---------- Seksi ---------- */
+.help-sec { scroll-margin-top: 24px; }
+.help-sec__head { display: flex; flex-direction: column; gap: 6px; padding: 24px 28px 20px; }
+.help-sec__head h2 { font-size: 24px; font-weight: 600; line-height: 1.32; letter-spacing: -0.12px; }
+.help-sec__head p { font-size: 15px; color: var(--ink-2); }
+.help-sec__pad { padding: 20px 28px 24px; border-top: 1px solid var(--line); }
+.help-sec__text { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.help-link { font-weight: 500; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.help-link:hover { color: #164d39; }
+.r { text-align: right; }
+
+/* Langkah pemesanan */
+.help-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.help-steps li { display: flex; align-items: flex-start; gap: 16px; padding: 18px 28px; border-top: 1px solid var(--line); }
+.help-steps__num { flex: none; width: 28px; height: 28px; border-radius: 14px; background: var(--brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+.help-steps__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.help-steps__text strong { font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+.help-steps__desc { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.help-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 10px 0; padding: 12px 14px; background: var(--canvas); border-radius: var(--radius-sm); }
+.help-note { display: flex; align-items: flex-start; gap: 10px; padding: 16px 28px; border-top: 1px solid var(--line); background: var(--tint); font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.help-note img { flex: none; margin-top: 1px; }
+
+/* Tabel metode kirim */
+.help-table__head, .help-table__row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1.1fr) 110px; align-items: center; gap: 16px; padding: 14px 28px; }
+.help-table__head { background: var(--tint); font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.help-table__row { border-top: 1px solid var(--line); font-size: 14.5px; }
+.help-table__name { display: flex; align-items: center; gap: 10px; }
+.help-table__name img { flex: none; }
+.help-table__name strong { font-weight: 500; }
+.help-table__muted { color: var(--ink-2); }
+.help-table__cost { font-weight: 600; white-space: nowrap; }
+
+.help-zones { display: flex; flex-direction: column; gap: 12px; }
+.help-zones h3 { font-size: 15.5px; font-weight: 600; }
+.help-zones ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.help-zones li { display: flex; align-items: baseline; gap: 16px; padding: 10px 14px; font-size: 14.5px; }
+.help-zones li + li { border-top: 1px solid var(--line); }
+.help-zones .mono { width: 64px; flex: none; font-size: 12.5px; color: var(--muted); }
+
+/* Metode bayar */
+.help-pay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0 28px 24px; list-style: none; }
+.help-pay li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.help-pay strong { font-size: 15px; font-weight: 600; }
+.help-pay li > span { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.help-banks { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.help-banks span { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.help-facts { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.help-facts li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.help-facts img { flex: none; margin-top: 2px; }
+.help-ink { filter: brightness(0); }
+.help-facts strong { font-weight: 600; color: var(--ink); }
+
+a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1024px) {
+  .help__body { flex-direction: column; align-items: stretch; }
+  .help__nav { position: static; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .help__nav-title { width: 100%; padding-bottom: 4px; }
+  .help__contact { width: 100%; flex-direction: row; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+  .help-pay { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .help { padding-top: 32px; gap: 24px; }
+  .help__title { font-size: 32px; letter-spacing: -0.6px; }
+  .help__lead { font-size: 15px; }
+  .help-sec__head { padding: 20px 16px 16px; }
+  .help-sec__head h2 { font-size: 21px; }
+  .help-sec__pad { padding: 16px; }
+  .help-steps li { padding: 16px; gap: 12px; }
+  .help-note { padding: 14px 16px; }
+  .help-table__head { display: none; }
+  .help-table__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name cost" "zone zone" "eta eta"; gap: 4px 12px; padding: 14px 16px; }
+  .help-table__name { grid-area: name; }
+  .help-table__cost { grid-area: cost; }
+  .help-table__row > :nth-child(2) { grid-area: zone; font-size: 13.5px; }
+  .help-table__row > :nth-child(3) { grid-area: eta; font-size: 13.5px; color: var(--ink-2); }
+  .help-pay { padding: 0 16px 16px; }
+  .help-zones li { flex-direction: column; gap: 2px; }
+}
+}

@@ -1,0 +1,186 @@
+/* Panel gudang: halaman baru tanpa frame Figma, memakai bahasa visual yang sama
+   (token style.css, .panel, .btn, kode mono, .meter, baris tabel seperti keranjang dan papan stok). */
+.pg-gudang {
+
+.gudang { display: flex; flex-direction: column; gap: 24px; padding-top: 40px; }
+
+/* ---------- Judul ---------- */
+.gudang__head { display: flex; flex-direction: column; gap: 8px; }
+.gudang__eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.gudang__title { font-size: 40px; font-weight: 600; line-height: 1.08; letter-spacing: -0.8px; }
+.gudang__lead { font-size: 16px; color: var(--ink-2); }
+
+/* ---------- Tab (sama dengan Riwayat) ---------- */
+.tabs { display: flex; align-items: flex-end; gap: 32px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: flex; flex-direction: column; gap: 12px; flex: none; padding-top: 4px; color: var(--ink-2); font-size: 15.5px; }
+.tab::after { content: ""; height: 2px; background: var(--brand); opacity: 0; }
+.tab__label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tab__count { padding: 1px 7px; border-radius: 10px; background: var(--tint); color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
+.tab:hover { color: var(--ink); }
+.tab.is-active { color: var(--ink); font-weight: 600; }
+.tab.is-active::after { opacity: 1; }
+.tab.is-active .tab__count { background: #e4f0ea; color: var(--brand); }
+.tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 2px; }
+
+.gudang__panel { padding-top: 4px; }
+.gd-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Toolbar: saringan dan pencarian ---------- */
+.gd-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.gd-toolbar__note { font-size: 13.5px; color: var(--muted); }
+.gd-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; transition: border-color .15s, background-color .15s; }
+.gd-chip:hover { border-color: var(--ink-2); color: var(--ink); }
+.gd-chip.is-active { background: var(--tint); border: 1.5px solid var(--brand); color: var(--ink); }
+.gd-chip__count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.gd-chip.is-active .gd-chip__count { color: var(--brand); }
+
+.gd-search { width: 320px; max-width: 100%; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.gd-search img { flex: none; }
+.gd-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; }
+.gd-search input::placeholder { color: var(--muted); opacity: 1; }
+.gd-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(27, 94, 69, .12); }
+
+/* ---------- Tabel ---------- */
+.gd-thead, .gd-row, .gd-row__form { display: grid; align-items: center; gap: 16px; }
+.gd-thead { padding: 14px 24px; background: var(--tint); font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.gd-rows { margin: 0; padding: 0; list-style: none; }
+.gd-row { padding: 18px 24px; border-top: 1px solid var(--line); }
+.gd-rows > .gd-row:first-child { border-top: 0; }
+.gd-thead + .gd-rows > .gd-row:first-child { border-top: 1px solid var(--line); }
+.r { text-align: right; }
+
+.gd-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14.5px; }
+.gd-cell strong { font-weight: 500; }
+.gd-sub { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.gd-label { display: none; font-size: 12.5px; color: var(--muted); }
+.mono { font-size: 12.5px; }
+.gd-inv { color: var(--ink); font-weight: 500; }
+
+.gd-table--orders .gd-thead, .gd-table--orders .gd-row { grid-template-columns: 172px minmax(0, 1.3fr) minmax(0, 1fr) 124px 124px 272px; }
+.gd-cell--total { text-align: right; align-items: flex-end; }
+.gd-table--orders .gd-thead > :nth-child(5), .gd-table--orders .gd-cell--status { padding-left: 16px; }
+.gd-cell--total strong { font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+.gd-cell--act { align-items: flex-end; text-align: right; }
+.gd-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.gd-actions .btn img { width: 16px; height: 16px; filter: brightness(0) invert(1); }
+.gd-confirm { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font-size: 13px; color: var(--danger); }
+.btn--danger { background: var(--danger); color: #fff; }
+.btn--danger:hover { background: #8e2f20; }
+
+/* Status pesanan dan ulasan */
+.status { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 4px 10px; border-radius: 6px; font-size: 13.5px; font-weight: 500; white-space: nowrap; flex: none; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status--diproses { background: #fbf2e2; color: var(--warn-ink); }
+.status--dikirim { background: #e9eefa; color: #2d55b8; }
+.status--selesai { background: #e4f0ea; color: #1f6e4c; }
+.status--dibatalkan { background: #fbf1ef; color: var(--danger); }
+
+/* Stok */
+.gd-table--stock .gd-thead, .gd-row__form { grid-template-columns: 96px minmax(0, 1.5fr) 176px 168px minmax(0, 1fr) 150px; }
+.gd-table--stock .gd-row { display: block; }
+.gd-row.is-dirty { background: #fafcfb; box-shadow: inset 3px 0 0 var(--brand); }
+.gd-cell--code .mono { color: var(--muted); }
+.gd-cell--product strong { font-size: 14.5px; line-height: 1.45; }
+.gd-cell--stock { gap: 8px; }
+.gd-cell--stock .stock { font-size: 12.5px; }
+.gd-inline { display: flex; align-items: center; gap: 8px; }
+.gd-unit { font-size: 13px; color: var(--muted); }
+.gd-input { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font-size: 13.5px; color: var(--muted); transition: border-color .15s, box-shadow .15s; }
+.gd-input:focus-within { border-color: var(--brand); box-shadow: inset 0 0 0 .5px var(--brand); }
+.gd-input input { min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; padding: 0; background: transparent; font-family: var(--mono); font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.gd-input input[type="date"] { font-family: var(--sans); font-weight: 400; font-size: 13px; }
+.gd-input--num { width: 84px; }
+.gd-input--price { width: 100%; max-width: 168px; }
+.gd-restock { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.gd-restock .gd-input { height: 34px; }
+.gd-alert { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 3px 9px; border-radius: 6px; background: var(--tint); font-size: 13px; font-weight: 500; color: var(--brand); }
+.gd-row__form .btn--secondary:disabled { color: var(--muted); border-color: var(--line); }
+.gd-reset { font-size: 13px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.gd-reset:hover { color: var(--ink); }
+.gd-error { font-size: 12.5px; color: var(--danger); }
+.gd-foot { padding: 14px 24px; border-top: 1px solid var(--line); background: var(--tint); font-size: 13px; color: var(--ink-2); }
+
+/* Kosong */
+.gd-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 24px; text-align: center; }
+.gd-empty strong { font-size: 15.5px; font-weight: 600; }
+.gd-empty span { font-size: 14px; color: var(--ink-2); }
+
+/* ---------- Ulasan ---------- */
+.gd-reviews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.gd-review { display: flex; flex-direction: column; }
+.gd-review.is-pending { border-color: #ecd9b4; }
+.gd-review__head { display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px 14px; }
+.gd-review__who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gd-review__product { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gd-review__product .mono { color: var(--muted); }
+.gd-review__product strong { font-size: 15px; font-weight: 600; }
+.gd-review__body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 0 20px 18px; }
+.gd-review__body p { font-size: 14.5px; line-height: 1.55; color: var(--ink); white-space: pre-line; }
+.gd-stars { display: inline-flex; gap: 3px; }
+.gd-stars img.is-off { opacity: .18; }
+.gd-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.gd-photos .foto { width: 72px; height: 72px; }
+.gd-photos .foto img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gd-review__foot { display: flex; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--tint); }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1200px) {
+  .gd-table--orders .gd-thead, .gd-table--orders .gd-row { grid-template-columns: 150px minmax(0, 1.3fr) minmax(0, 1fr) 116px 112px 236px; }
+  .gd-table--stock .gd-thead, .gd-row__form { grid-template-columns: 84px minmax(0, 1.4fr) 160px 150px minmax(0, 1fr) 132px; }
+}
+@media (max-width: 1024px) {
+  .gd-thead { display: none; }
+  .gd-thead + .gd-rows > .gd-row:first-child { border-top: 0; }
+  .gd-label { display: block; }
+  .gd-table--orders .gd-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "inv status" "lab total" "ship ship" "act act";
+    gap: 12px 16px;
+  }
+  .gd-cell--inv { grid-area: inv; }
+  .gd-cell--lab { grid-area: lab; }
+  .gd-cell--ship { grid-area: ship; }
+  .gd-cell--total { grid-area: total; }
+  .gd-cell--status { grid-area: status; align-items: flex-end; }
+  .gd-table--orders .gd-cell--status { padding-left: 0; }
+  .gd-cell--status .status { align-self: flex-end; }
+  .gd-table--orders .gd-cell--act { grid-area: act; align-items: stretch; }
+  .gd-table--orders .gd-actions { justify-content: flex-start; }
+  .gd-confirm { align-items: flex-start; text-align: left; }
+
+  .gd-row__form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "code alert" "product product" "stock price" "act act";
+    gap: 12px 16px;
+    align-items: start;
+  }
+  .gd-cell--stock .stock { white-space: normal; }
+  .gd-cell--code { grid-area: code; }
+  .gd-cell--product { grid-area: product; }
+  .gd-cell--stock { grid-area: stock; }
+  .gd-cell--price { grid-area: price; }
+  .gd-cell--alert { grid-area: alert; align-items: flex-end; }
+  .gd-cell--alert .gd-alert { align-self: flex-end; }
+  .gd-row__form .gd-cell--act { grid-area: act; }
+  .gd-reviews { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .gudang { padding-top: 32px; gap: 20px; }
+  .gudang__title { font-size: 32px; letter-spacing: -0.6px; }
+  .gudang__lead { font-size: 15px; }
+  .tabs { gap: 24px; }
+  .gd-row { padding: 16px; }
+  .gd-foot { padding: 12px 16px; }
+  .gd-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; margin: 0 calc(-1 * var(--pad-x)); padding: 0 var(--pad-x); }
+  .gd-filters::-webkit-scrollbar { display: none; }
+  .gd-toolbar { flex-direction: column; align-items: stretch; }
+  .gd-search { width: 100%; }
+  .gd-table--orders .gd-actions .btn { flex: 1 1 auto; }
+  .gd-row__form .gd-actions .btn { flex: 1 1 auto; }
+  .gd-review__head { padding: 16px 16px 12px; }
+  .gd-review__body { padding: 0 16px 16px; }
+  .gd-review__foot { padding: 12px 16px; }
+}
+}
