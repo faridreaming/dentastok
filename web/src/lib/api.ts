@@ -52,6 +52,7 @@ export interface Product {
   preorder: boolean;
   photo: Photo;
   popularity: number;
+  isActive: boolean; // false = diarsipkan, tidak dijual
 }
 
 export interface ProductDetail extends Product {
@@ -61,7 +62,7 @@ export interface ProductDetail extends Product {
   specs: [string, string][];
 }
 
-export interface Category { slug: string; name: string; description: string; photo: string; productCount: number }
+export interface Category { id: number; slug: string; name: string; description: string; photo: Photo; sortOrder: number; productCount: number }
 
 export interface User {
   id: number;
@@ -107,6 +108,9 @@ export interface Order {
   shippedAt: string | null;
   deliveredAt: string | null;
   receivedBy: string | null;
+  cancelledAt: string | null;
+  cancelledBy: "pelanggan" | "gudang" | null;
+  cancelReason: string | null;
   resi: string | null;
   recipientName: string;
   phone: string;

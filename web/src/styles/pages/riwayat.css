@@ -41,6 +41,12 @@
 /* SPA: semua produk pesanan sudah diulas */
 .order__reviewed { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--brand); white-space: nowrap; }
 .order__reviewed img { width: 15px; height: 15px; }
+/* SPA: pembatalan oleh pelanggan */
+.order__cancel { padding: 0 6px; font-size: 14px; font-weight: 500; line-height: 42px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.order__cancel:hover { color: var(--danger); }
+.order__note--cancel { display: flex; flex-direction: column; gap: 2px; }
+.order__note--cancel p:first-child { color: var(--ink); }
+.order__note--cancel p + p { font-size: 13.5px; color: var(--muted); }
 
 .order__body { display: flex; align-items: center; gap: 24px; padding: 18px 24px; border-top: 1px solid var(--line); }
 .order__items { display: flex; align-items: center; gap: 8px; flex: none; }

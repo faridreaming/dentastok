@@ -4,6 +4,7 @@ import { Layout } from "../components/Layout";
 import { Icon, LoadState } from "../components/ui";
 import { api, type Review } from "../lib/api";
 import { dateShort } from "../lib/format";
+import { Pop } from "../components/Motion";
 
 const STAR_XS = "M7.5 0L9.48378 4.76957L14.6329 5.18237L10.7098 8.54293L11.9084 13.5676L7.5 10.875L3.09161 13.5676L4.29018 8.54293L0.367076 5.18237L5.51622 4.76957L7.5 0Z";
 
@@ -65,9 +66,9 @@ export function UlasanTerkirim() {
         {r && (
           <section className="panel sent__panel" aria-labelledby="judul-terkirim">
             <div className="sent__top">
-              <span className="sent__mark">
+              <Pop className="sent__mark">
                 <img src="/icons/check-green-2.svg" width={28} height={28} alt="" />
-              </span>
+              </Pop>
               <h1 className="sent__title" id="judul-terkirim">
                 Ulasan terkirim
               </h1>

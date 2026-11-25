@@ -3,25 +3,19 @@ import { z } from "zod";
 import { requireUser } from "../auth.js";
 import { query, queryOne } from "../db.js";
 import { notFound, parse } from "../http.js";
-import { iso, PRODUCT_COLUMNS, toProduct } from "../mappers.js";
+import { iso, PRODUCT_COLUMNS, toCategory, toProduct } from "../mappers.js";
 
 export const catalogRouter = Router();
 
 const PAGE_SIZE = 6;
 
-async function categoriesWithCounts() {
+export async function categoriesWithCounts() {
   const rows = await query(
-    `SELECT c.slug, c.name, c.description, c.photo, COUNT(p.id) AS product_count
-     FROM categories c LEFT JOIN products p ON p.category_id = c.id
-     GROUP BY c.id ORDER BY c.sort_order`,
+    `SELECT c.*, COUNT(p.id) AS product_count
+     FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.is_active = 1
+     GROUP BY c.id ORDER BY c.sort_order, c.name`,
   );
-  return rows.map((r) => ({
-    slug: r.slug as string,
-    name: r.name as string,
-    description: r.description as string,
-    photo: r.photo as string,
-    productCount: Number(r.product_count),
-  }));
+  return rows.map(toCategory);
 }
 
 catalogRouter.get("/categories", async (_req, res) => {
@@ -38,7 +32,7 @@ catalogRouter.get("/home", async (req, res) => {
   const popular = (
     await query(
       `SELECT ${PRODUCT_COLUMNS} FROM products p JOIN categories c ON c.id = p.category_id
-       ORDER BY p.popularity DESC, p.id LIMIT 5`,
+       WHERE p.is_active = 1 ORDER BY p.popularity DESC, p.id LIMIT 5`,
     )
   ).map(toProduct);
 
@@ -57,6 +51,7 @@ catalogRouter.get("/home", async (req, res) => {
          GROUP BY oi.product_id
        ) x
        JOIN products p ON p.id = x.product_id JOIN categories c ON c.id = p.category_id
+       WHERE p.is_active = 1
        ORDER BY x.order_count DESC, x.last_at DESC
        LIMIT 3`,
       [req.user.id, req.user.id],
@@ -97,7 +92,7 @@ catalogRouter.get("/products", async (req, res) => {
   const avail = asList(q.avail);
 
   // Kondisi dasar: kategori dan pencarian (dipakai juga untuk menghitung facet)
-  const base: string[] = [];
+  const base: string[] = ["p.is_active = 1"];
   const baseParams: unknown[] = [];
   if (q.category) {
     base.push("c.slug = ?");
@@ -235,7 +230,7 @@ catalogRouter.get("/products/:code", async (req, res) => {
 
 /** "Kabari saat tersedia" */
 catalogRouter.post("/products/:code/alert", requireUser, async (req, res) => {
-  const p = await queryOne<{ id: number }>("SELECT id FROM products WHERE code = ?", [req.params.code]);
+  const p = await queryOne<{ id: number }>("SELECT id FROM products WHERE code = ? AND is_active = 1", [req.params.code]);
   if (!p) throw notFound("Produk tidak ditemukan.");
   await query("INSERT IGNORE INTO stock_alerts (user_id, product_id) VALUES (?, ?)", [req.user!.id, p.id]);
   res.json({ ok: true });

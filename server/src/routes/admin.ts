@@ -4,6 +4,7 @@ import { requireGudang } from "../auth.js";
 import { query, queryOne, transaction, type Row } from "../db.js";
 import { HttpError, notFound, parse } from "../http.js";
 import { iso, PRODUCT_COLUMNS, toProduct } from "../mappers.js";
+import { cancelOrder } from "./orders.js";
 
 /** Panel gudang (admin toko): proses pesanan, ubah stok, dan tampilkan ulasan. */
 export const adminRouter = Router();
@@ -35,6 +36,9 @@ adminRouter.get("/admin/orders", async (req, res) => {
       createdAt: iso(o.created_at),
       shippedAt: iso(o.shipped_at),
       deliveredAt: iso(o.delivered_at),
+      cancelledAt: iso(o.cancelled_at),
+      cancelledBy: o.cancelled_by,
+      cancelReason: o.cancel_reason,
     })),
   });
 });
@@ -46,12 +50,20 @@ const NEXT: Record<string, string[]> = {
   dibatalkan: [],
 };
 
-const statusSchema = z.object({ status: z.enum(["dikirim", "selesai", "dibatalkan"]) });
+const statusSchema = z.object({
+  status: z.enum(["dikirim", "selesai", "dibatalkan"]),
+  reason: z.string().trim().max(200).optional(),
+});
 
 /** Ubah status pesanan. Pembatalan mengembalikan stok. */
 adminRouter.patch("/admin/orders/:id", async (req, res) => {
-  const { status } = parse(statusSchema, req.body);
+  const { status, reason } = parse(statusSchema, req.body);
   const id = Number(req.params.id);
+  if (status === "dibatalkan") {
+    await transaction((conn) => cancelOrder(conn, id, "gudang", reason || "Dibatalkan oleh gudang"));
+    res.json({ ok: true });
+    return;
+  }
   await transaction(async (conn) => {
     const [rows] = await conn.query("SELECT * FROM orders WHERE id = ? FOR UPDATE", [id]);
     const o = (rows as Row[])[0];
@@ -62,12 +74,6 @@ adminRouter.patch("/admin/orders/:id", async (req, res) => {
       await conn.query("UPDATE orders SET status = 'dikirim', shipped_at = NOW(), resi = ? WHERE id = ?", [resi, id]);
     } else if (status === "selesai") {
       await conn.query("UPDATE orders SET status = 'selesai', delivered_at = NOW(), received_by = recipient_name WHERE id = ?", [id]);
-    } else {
-      const [items] = await conn.query("SELECT product_id, qty FROM order_items WHERE order_id = ?", [id]);
-      for (const i of items as Row[]) {
-        await conn.query("UPDATE products SET stock = stock + ? WHERE id = ?", [i.qty, i.product_id]);
-      }
-      await conn.query("UPDATE orders SET status = 'dibatalkan' WHERE id = ?", [id]);
     }
   });
   res.json({ ok: true });
@@ -85,6 +91,7 @@ const productSchema = z.object({
   stock: z.number().int().min(0).max(100000).optional(),
   price: z.number().int().min(0).optional(),
   restockDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  isActive: z.boolean().optional(),
 });
 
 adminRouter.patch("/admin/products/:id", async (req, res) => {
@@ -97,6 +104,7 @@ adminRouter.patch("/admin/products/:id", async (req, res) => {
   if (body.stock !== undefined) { sets.push("stock = ?"); params.push(body.stock); }
   if (body.price !== undefined) { sets.push("price = ?"); params.push(body.price); }
   if (body.restockDate !== undefined) { sets.push("restock_date = ?"); params.push(body.restockDate); }
+  if (body.isActive !== undefined) { sets.push("is_active = ?"); params.push(body.isActive ? 1 : 0); }
   if (body.stock !== undefined && body.stock > 0) sets.push("restock_date = NULL");
   if (sets.length) await query(`UPDATE products SET ${sets.join(", ")} WHERE id = ?`, [...params, id]);
   res.json({ ok: true });

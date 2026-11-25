@@ -141,13 +141,16 @@ export function Keranjang() {
     return { item, qty, lineTotal: item.product.price * qty, discount: (item.product.price - unit) * qty };
   });
   const products = rows.length;
-  const units = rows.reduce((s, r) => s + r.qty, 0);
-  const subtotal = rows.reduce((s, r) => s + r.lineTotal, 0);
-  const discount = rows.reduce((s, r) => s + r.discount, 0);
-  const shipping = products ? (data?.summary.shipping ?? 0) : 0;
-  const total = products ? Math.max(0, subtotal - discount + shipping) : 0;
-  const overStock = rows.some((r) => r.qty > r.item.product.stock);
-  const canCheckout = products > 0 && !overStock;
+  // Produk yang sudah tidak dijual tidak ikut dihitung di ringkasan.
+  const archived = rows.filter((r) => !r.item.product.isActive);
+  const buyable = rows.filter((r) => r.item.product.isActive);
+  const units = buyable.reduce((s, r) => s + r.qty, 0);
+  const subtotal = buyable.reduce((s, r) => s + r.lineTotal, 0);
+  const discount = buyable.reduce((s, r) => s + r.discount, 0);
+  const shipping = buyable.length ? (data?.summary.shipping ?? 0) : 0;
+  const total = buyable.length ? Math.max(0, subtotal - discount + shipping) : 0;
+  const overStock = rows.some((r) => r.item.product.isActive && r.qty > r.item.product.stock);
+  const canCheckout = products > 0 && !overStock && archived.length === 0;
 
   const onRemove = (item: CartItem, el: HTMLElement) => {
     // Pindahkan fokus ke tombol Hapus barang sebelahnya, atau ke tautan katalog bila keranjang kosong.
@@ -183,7 +186,7 @@ export function Keranjang() {
           <h1>Keranjang</h1>
           {data && (
             <p>
-              {products} produk, {units} barang
+              {products} produk, {rows.reduce((s, r) => s + r.qty, 0)} barang
             </p>
           )}
         </div>
@@ -275,6 +278,13 @@ export function Keranjang() {
                 Lanjut ke checkout
                 <Icon name="arrow-white" />
               </Link>
+              {archived.length > 0 && (
+                <p className="summary__warn" role="status">
+                  {archived.length === 1
+                    ? `${archived[0].item.product.shortName} sudah tidak dijual. Hapus dulu dari keranjang sebelum checkout.`
+                    : `${archived.length} produk sudah tidak dijual. Hapus dulu dari keranjang sebelum checkout.`}
+                </p>
+              )}
               {overStock && (
                 <p className="summary__warn" role="status">
                   Jumlah beberapa barang melebihi stok gudang. Sesuaikan dulu sebelum checkout.
@@ -307,8 +317,9 @@ function CartRow({
 }) {
   const p = item.product;
   const href = `/produk/${encodeURIComponent(p.code)}`;
+  const gone = !p.isActive;
   const max = Math.max(p.stock, 1);
-  const over = qty > p.stock;
+  const over = !gone && qty > p.stock;
   const minusRef = useRef<HTMLButtonElement>(null);
   const plusRef = useRef<HTMLButtonElement>(null);
 
@@ -321,7 +332,7 @@ function CartRow({
   };
 
   return (
-    <article className="item" data-item>
+    <article className={"item" + (gone ? " item--gone" : "")} data-item>
       <div className="item__product">
         <Link className="item__foto-link" to={href} tabIndex={-1} aria-hidden="true">
           <ProductPhoto className="item__foto" photo={p.photo} alt={p.shortName} />
@@ -336,11 +347,19 @@ function CartRow({
             <span>{p.brand}</span>
           </div>
           <div className="item__extra">
-            <StockStatus stock={p.stock} restockDate={p.restockDate} />
+            {gone ? <span className="item__gone">Sudah tidak dijual</span> : <StockStatus stock={p.stock} restockDate={p.restockDate} />}
             <button className="item__remove" type="button" data-remove onClick={(e) => onRemove(e.currentTarget)}>
               Hapus<span className="sr-only"> {p.shortName} dari keranjang</span>
             </button>
           </div>
+          {gone && (
+            <p className="item__warn" role="alert">
+              Produk ini diarsipkan gudang dan tidak bisa dipesan lagi.{" "}
+              <button type="button" onClick={(e) => onRemove(e.currentTarget)}>
+                Hapus dari keranjang
+              </button>
+            </p>
+          )}
           {over && (
             <p className="item__warn" role="alert">
               {p.stock > 0 ? `Stok tinggal ${p.stock} ${p.unit}.` : "Stok sedang habis."}{" "}
@@ -363,13 +382,13 @@ function CartRow({
       </p>
       <div className="item__qty">
         <div className="stepper" role="group" aria-label={`Jumlah ${p.shortName}`}>
-          <button ref={minusRef} type="button" aria-label="Kurangi" disabled={qty <= 1} onClick={() => step(-1)}>
+          <button ref={minusRef} type="button" aria-label="Kurangi" disabled={gone || qty <= 1} onClick={() => step(-1)}>
             <Icon name="minus" />
           </button>
           <output className="stepper__value" aria-live="polite">
             {qty}
           </output>
-          <button ref={plusRef} type="button" aria-label="Tambah" disabled={qty >= max} onClick={() => step(1)}>
+          <button ref={plusRef} type="button" aria-label="Tambah" disabled={gone || qty >= max} onClick={() => step(1)}>
             <Icon name="plus" />
           </button>
         </div>

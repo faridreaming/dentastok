@@ -51,7 +51,7 @@ ordersRouter.post("/orders", async (req, res) => {
     if (!ship) throw new HttpError(400, "Metode pengiriman tidak dikenal.");
 
     const [cartRows] = await conn.query(
-      `SELECT p.id, p.code, p.name, p.short_name, p.unit, p.price, p.subscriber_price, p.stock, ci.qty
+      `SELECT p.id, p.code, p.name, p.short_name, p.unit, p.price, p.subscriber_price, p.stock, p.is_active, ci.qty
        FROM cart_items ci JOIN products p ON p.id = ci.product_id
        WHERE ci.user_id = ? ORDER BY p.id FOR UPDATE`,
       [user.id],
@@ -59,6 +59,10 @@ ordersRouter.post("/orders", async (req, res) => {
     const items = cartRows as Row[];
     if (!items.length) throw new HttpError(400, "Keranjang masih kosong.");
 
+    const gone = items.filter((i) => !i.is_active);
+    if (gone.length) {
+      throw new HttpError(409, `Sudah tidak dijual: ${gone.map((i) => i.short_name).join(", ")}. Hapus dari keranjang dulu.`);
+    }
     const short = items.filter((i) => i.qty > i.stock);
     if (short.length) {
       throw new HttpError(
@@ -126,6 +130,9 @@ function toOrder(o: Row, items: Row[], photos: Map<number, Row>, reviewed: Map<s
     shippedAt: iso(o.shipped_at),
     deliveredAt: iso(o.delivered_at),
     receivedBy: o.received_by as string | null,
+    cancelledAt: iso(o.cancelled_at),
+    cancelledBy: o.cancelled_by as "pelanggan" | "gudang" | null,
+    cancelReason: o.cancel_reason as string | null,
     resi: o.resi as string | null,
     recipientName: o.recipient_name as string,
     phone: o.phone as string,
@@ -207,8 +214,8 @@ ordersRouter.post("/orders/:id/reorder", async (req, res) => {
   const added: string[] = [];
   const skipped: string[] = [];
   for (const item of order.items) {
-    const p = await queryOne<{ stock: number }>("SELECT stock FROM products WHERE id = ?", [item.productId]);
-    if (!p || p.stock <= 0) {
+    const p = await queryOne<{ stock: number; is_active: number }>("SELECT stock, is_active FROM products WHERE id = ?", [item.productId]);
+    if (!p || !p.is_active || p.stock <= 0) {
       skipped.push(item.shortName);
       continue;
     }
@@ -254,4 +261,38 @@ ${o.discount ? `<tr><td>Diskon langganan lab</td><td class="r">-${rupiah(o.disco
 <p class="muted">Pembayaran: ${esc(pay)}. Status: ${esc(o.status)}.</p>
 <button onclick="print()">Cetak atau simpan PDF</button>
 </body></html>`);
+});
+
+/**
+ * Batalkan pesanan yang masih diproses dan kembalikan stoknya. Dipakai pelanggan dan gudang.
+ * Harus dipanggil di dalam transaksi.
+ */
+export async function cancelOrder(conn: PoolConnection, id: number, by: "pelanggan" | "gudang", reason: string, userId?: number) {
+  const [rows] = await conn.query(
+    `SELECT * FROM orders WHERE id = ? ${userId ? "AND user_id = ?" : ""} FOR UPDATE`,
+    userId ? [id, userId] : [id],
+  );
+  const o = (rows as Row[])[0];
+  if (!o) throw notFound("Pesanan tidak ditemukan.");
+  if (o.status !== "diproses") {
+    throw new HttpError(400, o.status === "dibatalkan" ? "Pesanan ini sudah dibatalkan." : "Pesanan yang sudah dikirim tidak bisa dibatalkan.");
+  }
+  const [items] = await conn.query("SELECT product_id, qty FROM order_items WHERE order_id = ?", [id]);
+  for (const i of items as Row[]) {
+    await conn.query("UPDATE products SET stock = stock + ?, popularity = GREATEST(popularity - ?, 0) WHERE id = ?", [i.qty, i.qty, i.product_id]);
+  }
+  await conn.query(
+    "UPDATE orders SET status = 'dibatalkan', cancelled_at = NOW(), cancelled_by = ?, cancel_reason = ? WHERE id = ?",
+    [by, reason, id],
+  );
+}
+
+const cancelSchema = z.object({ reason: z.string().trim().min(3, "Pilih atau tulis alasan pembatalan.").max(200) });
+
+/** Pelanggan membatalkan pesanan yang belum dikirim. Dana dianggap dikembalikan (simulasi). */
+ordersRouter.post("/orders/:id/cancel", async (req, res) => {
+  const { reason } = parse(cancelSchema, req.body);
+  const id = Number(req.params.id);
+  await transaction((conn) => cancelOrder(conn, id, "pelanggan", reason, req.user!.id));
+  res.json({ order: await loadOrder(req.user!.id, id) });
 });

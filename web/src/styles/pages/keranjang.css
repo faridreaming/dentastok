@@ -54,6 +54,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline
 .item__foto-link { display: block; flex: none; border-radius: var(--radius-sm); }
 .item__warn { font-size: 13px; line-height: 1.45; color: var(--danger); }
 .item__warn button { font-weight: 500; color: var(--danger); text-decoration: underline; text-underline-offset: 2px; }
+/* SPA: produk yang sudah tidak dijual */
+.item__gone { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; background: var(--tint); font-size: 12.5px; font-weight: 500; line-height: 1.5; color: var(--ink-2); white-space: nowrap; }
+.item--gone .item__foto { opacity: .55; filter: grayscale(1); }
+.item--gone .item__name a, .item--gone .item__price, .item--gone .item__sub { color: var(--muted); }
+.item--gone .item__sub { text-decoration: line-through; font-weight: 500; }
 
 /* Ringkasan */
 .summary { width: 400px; flex: none; display: flex; flex-direction: column; gap: 16px; padding: 24px; }

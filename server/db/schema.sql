@@ -38,7 +38,10 @@ CREATE TABLE categories (
   slug        VARCHAR(40)  NOT NULL,
   name        VARCHAR(80)  NOT NULL,
   description VARCHAR(255) NOT NULL DEFAULT '',
-  photo       VARCHAR(120) NOT NULL DEFAULT '',
+  photo       VARCHAR(200) NOT NULL DEFAULT '',
+  photo_zoom  DECIMAL(4,2) NOT NULL DEFAULT 1.00,
+  photo_x     DECIMAL(4,2) NOT NULL DEFAULT 0.50,
+  photo_y     DECIMAL(4,2) NOT NULL DEFAULT 0.50,
   sort_order  INT          NOT NULL DEFAULT 0,
   UNIQUE KEY uq_categories_slug (slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -61,12 +64,14 @@ CREATE TABLE products (
   description      TEXT         NOT NULL,
   uses             JSON         NOT NULL,          -- daftar "Cocok untuk"
   specs            JSON         NOT NULL,          -- daftar [label, nilai]
-  photo            VARCHAR(120) NOT NULL,          -- path di folder public web
+  photo            VARCHAR(200) NOT NULL,          -- /img/... (bawaan) atau /uploads/products/... (unggahan)
   photo_zoom       DECIMAL(4,2) NOT NULL DEFAULT 1.00,
   photo_x          DECIMAL(4,2) NOT NULL DEFAULT 0.50, -- titik fokus 0 sampai 1
   photo_y          DECIMAL(4,2) NOT NULL DEFAULT 0.50,
   popularity       INT UNSIGNED NOT NULL DEFAULT 0,    -- jumlah dipesan 30 hari
+  is_active        TINYINT(1)   NOT NULL DEFAULT 1, -- 0 = diarsipkan (tidak dijual, tetap ada di riwayat)
   created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_products_code (code),
   KEY ix_products_category (category_id),
   CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id)
@@ -115,6 +120,9 @@ CREATE TABLE orders (
   shipped_at      DATETIME     NULL,
   delivered_at    DATETIME     NULL,
   received_by     VARCHAR(120) NULL,
+  cancelled_at    DATETIME     NULL,
+  cancelled_by    ENUM('pelanggan', 'gudang') NULL,
+  cancel_reason   VARCHAR(200) NULL,
   UNIQUE KEY uq_orders_invoice (invoice_no),
   KEY ix_orders_user (user_id, created_at),
   CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id)

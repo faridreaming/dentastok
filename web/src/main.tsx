@@ -20,6 +20,9 @@ import "./styles/pages/ulasan.css";
 import "./styles/pages/ulasan-terkirim.css";
 import "./styles/pages/gudang.css";
 import "./styles/pages/bantuan.css";
+import "./styles/pages/gudang-produk.css";
+import "./styles/pages/gudang-laporan.css";
+import "./styles/pages/akun.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {

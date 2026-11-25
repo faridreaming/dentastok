@@ -1,16 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Layout } from "../components/Layout";
 import { useToast } from "../components/Toast";
 import { Icon, LoadState, ProductPhoto } from "../components/ui";
 import { api, type Order, type OrderStatus } from "../lib/api";
-import { dateShort, dayMonth, rupiah } from "../lib/format";
+import { dateShort, dayMonth, paymentLabel, rupiah } from "../lib/format";
+import { CancelDialog, cancelledText } from "./Riwayat/CancelDialog";
 
-type Filter = "semua" | "diproses" | "dikirim" | "selesai";
+type Filter = "semua" | "diproses" | "dikirim" | "selesai" | "dibatalkan";
 
 interface OrdersData {
-  counts: Record<Filter, number>;
+  counts: Record<Exclude<Filter, "dibatalkan">, number>;
   orders: Order[];
 }
 
@@ -19,6 +20,7 @@ const TABS: { key: Filter; label: string }[] = [
   { key: "diproses", label: "Diproses" },
   { key: "dikirim", label: "Dikirim" },
   { key: "selesai", label: "Selesai" },
+  { key: "dibatalkan", label: "Dibatalkan" },
 ];
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -39,6 +41,7 @@ const EMPTY_TEXT: Record<Filter, string> = {
   diproses: "Tidak ada pesanan yang sedang diproses.",
   dikirim: "Tidak ada pesanan yang sedang dikirim.",
   selesai: "Belum ada pesanan yang selesai.",
+  dibatalkan: "Tidak ada pesanan yang dibatalkan.",
 };
 
 const nbsp = (s: string) => s.replace(/ /g, " ");
@@ -56,20 +59,27 @@ export function Riwayat() {
   });
   const d = orders.data;
 
+  // API tidak mengirim jumlah pesanan dibatalkan; hitung dari selisihnya.
+  const counts: Record<Filter, number> | null = d
+    ? { ...d.counts, dibatalkan: Math.max(0, d.counts.semua - d.counts.diproses - d.counts.dikirim - d.counts.selesai) }
+    : null;
+  // Tab "Dibatalkan" hanya muncul bila memang ada pesanan yang dibatalkan.
+  const tabs = TABS.filter((t) => t.key !== "dibatalkan" || filter === "dibatalkan" || (counts?.dibatalkan ?? 0) > 0);
+
   const select = (f: Filter, focus = false) => {
     setParams(f === "semua" ? {} : { status: f }, { replace: true });
-    if (focus) tabRefs.current[TABS.findIndex((t) => t.key === f)]?.focus();
+    if (focus) tabRefs.current[tabs.findIndex((t) => t.key === f)]?.focus();
   };
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     let next = -1;
-    if (e.key === "ArrowRight") next = (i + 1) % TABS.length;
-    else if (e.key === "ArrowLeft") next = (i - 1 + TABS.length) % TABS.length;
+    if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = TABS.length - 1;
+    else if (e.key === "End") next = tabs.length - 1;
     if (next >= 0) {
       e.preventDefault();
-      select(TABS[next].key, true);
+      select(tabs[next].key, true);
     }
   };
 
@@ -84,7 +94,7 @@ export function Riwayat() {
         </div>
 
         <div className="tabs" role="tablist" aria-label="Status pesanan">
-          {TABS.map((t, i) => {
+          {tabs.map((t, i) => {
             const on = t.key === filter;
             return (
               <button
@@ -104,7 +114,7 @@ export function Riwayat() {
               >
                 <span className="tab__label">
                   {t.label}
-                  <span className="tab__count">{d ? d.counts[t.key] : " "}</span>
+                  <span className="tab__count">{counts ? counts[t.key] : " "}</span>
                 </span>
               </button>
             );
@@ -153,6 +163,7 @@ function OrderCard({ order: o }: { order: Order }) {
   const qc = useQueryClient();
   const toast = useToast();
   const navigate = useNavigate();
+  const [cancelOpen, setCancelOpen] = useState(false);
   const headId = `inv-${o.id}`;
   const visible = o.items.length > 4 ? o.items.slice(0, 3) : o.items;
   const more = o.items.length - visible.length;
@@ -223,15 +234,25 @@ function OrderCard({ order: o }: { order: Order }) {
             </ol>
             <p className="track__resi mono">{o.resi ?? `${o.shipping.name}, resi menyusul`}</p>
           </div>
+        ) : o.status === "selesai" ? (
+          <p className="order__note">{`Diterima ${dateShort(o.deliveredAt)}${o.receivedBy ? ` oleh ${o.receivedBy}` : ""}`}</p>
         ) : (
-          <p className="order__note">
-            {o.status === "selesai"
-              ? `Diterima ${dateShort(o.deliveredAt)}${o.receivedBy ? ` oleh ${o.receivedBy}` : ""}`
-              : "Pesanan dibatalkan"}
-          </p>
+          <div className="order__note order__note--cancel">
+            <p>{cancelledText(o)}</p>
+            <p>
+              {o.payment.method === "tempo"
+                ? "Tagihan tempo ikut dibatalkan."
+                : `Dana ${nbsp(rupiah(o.total))} dikembalikan ke ${paymentLabel(o.payment).replace(/^Virtual account/, "virtual account")}.`}
+            </p>
+          </div>
         )}
 
         <div className="order__actions">
+          {o.status === "diproses" && (
+            <button className="order__cancel" type="button" onClick={() => setCancelOpen(true)} aria-haspopup="dialog">
+              Batalkan pesanan<span className="sr-only"> {o.invoiceNo}</span>
+            </button>
+          )}
           {o.status === "selesai" &&
             (unreviewed > 0 ? (
               <Link className="btn btn--secondary" to={`/ulasan/${o.id}`}>
@@ -251,6 +272,7 @@ function OrderCard({ order: o }: { order: Order }) {
           <button
             className="btn btn--primary"
             type="button"
+            data-order-focus={o.id}
             onClick={() => reorder.mutate()}
             disabled={reorder.isPending}
             aria-busy={reorder.isPending || undefined}
@@ -260,6 +282,7 @@ function OrderCard({ order: o }: { order: Order }) {
           </button>
         </div>
       </div>
+      <CancelDialog order={o} open={cancelOpen} onClose={() => setCancelOpen(false)} />
     </article>
   );
 }

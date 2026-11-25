@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, useNavigate, useSearchParams } from "react-router";
+import { api, type Category } from "../lib/api";
+import { bump, usePageEnter } from "../lib/motion";
 import { useCart, useLogout, useMe } from "../lib/hooks";
 import { Icon } from "./ui";
 
-const CATEGORIES: [string, string][] = [
-  ["gips", "Gips"],
-  ["wax", "Wax"],
-  ["bur", "Bur & Disk"],
-  ["pmma", "PMMA & Zirkonia"],
-  ["cetak", "Bahan Cetak"],
-  ["sarung", "Sarung Tangan"],
-  ["poles", "Poles"],
-];
+/** Kategori untuk menu navigasi, diambil dari database (bisa diubah di panel gudang). */
+function useCategories() {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: () => api.get<{ categories: Category[] }>("/categories").then((d) => d.categories),
+    staleTime: 5 * 60_000,
+  });
+}
 
 /**
  * Kerangka halaman: header, isi, footer.
@@ -30,7 +32,7 @@ export function Layout({
   page: string;
   title?: string;
   active?: string;
-  activeLink?: "riwayat" | "keranjang";
+  activeLink?: "riwayat" | "keranjang" | "akun";
   header?: boolean;
   footer?: boolean;
   children: ReactNode;
@@ -39,8 +41,12 @@ export function Layout({
     document.title = title ? `${title} | DentaStok` : "DentaStok: bahan lab dan klinik gigi, stok terlihat";
   }, [title]);
 
+  // Isi halaman muncul berurutan saat halaman dibuka (GSAP, mati bila "kurangi gerakan")
+  const root = useRef<HTMLDivElement>(null);
+  usePageEnter(root, "main > *");
+
   return (
-    <div className={`pg-${page}`}>
+    <div className={`pg-${page}`} ref={root}>
       {header && <SiteHeader active={active} activeLink={activeLink} />}
       {children}
       {footer && <SiteFooter />}
@@ -54,7 +60,16 @@ function SiteHeader({ active, activeLink }: { active?: string; activeLink?: stri
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const searchRef = useRef<HTMLInputElement>(null);
+  const categories = useCategories();
   const count = cart.data?.summary.productCount ?? 0;
+
+  // Badge keranjang memantul saat jumlah produk bertambah
+  const badgeRef = useRef<HTMLSpanElement>(null);
+  const prevCount = useRef(count);
+  useEffect(() => {
+    if (count > prevCount.current) bump(badgeRef.current);
+    prevCount.current = count;
+  }, [count]);
 
   // Tombol "/" memfokuskan pencarian
   useEffect(() => {
@@ -122,7 +137,7 @@ function SiteHeader({ active, activeLink }: { active?: string; activeLink?: stri
             >
               Riwayat pesanan
             </Link>
-            {me.data ? <AccountMenu /> : <Link className="mainbar__link" to="/masuk">Akun</Link>}
+            {me.data ? <AccountMenu active={activeLink === "akun"} /> : <Link className="mainbar__link" to="/masuk">Akun</Link>}
             <Link
               className={"cart-btn" + (activeLink === "keranjang" ? " is-active" : "")}
               aria-current={activeLink === "keranjang" ? "page" : undefined}
@@ -130,16 +145,20 @@ function SiteHeader({ active, activeLink }: { active?: string; activeLink?: stri
             >
               <Icon name="bag" size={18} />
               Keranjang
-              {count > 0 && <span className="cart-btn__count">{count}</span>}
+              {count > 0 && (
+                <span className="cart-btn__count" ref={badgeRef}>
+                  {count}
+                </span>
+              )}
             </Link>
           </nav>
         </div>
       </div>
       <nav className="catnav" aria-label="Kategori bahan">
         <div className="wrap">
-          {CATEGORIES.map(([slug, name]) => (
-            <NavLink key={slug} to={`/katalog/${slug}`} className={active === slug ? "is-active" : undefined}>
-              {name}
+          {(categories.data ?? []).map((c) => (
+            <NavLink key={c.slug} to={`/katalog/${c.slug}`} className={active === c.slug ? "is-active" : undefined}>
+              {c.name}
             </NavLink>
           ))}
         </div>
@@ -148,7 +167,7 @@ function SiteHeader({ active, activeLink }: { active?: string; activeLink?: stri
   );
 }
 
-function AccountMenu() {
+function AccountMenu({ active }: { active: boolean }) {
   const me = useMe();
   const logout = useLogout();
   const [open, setOpen] = useState(false);
@@ -171,7 +190,12 @@ function AccountMenu() {
   const user = me.data;
   return (
     <div className="account" ref={ref}>
-      <button type="button" className="mainbar__link account__btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        className={"mainbar__link account__btn" + (active ? " is-active" : "")}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
         Akun
       </button>
       {open && (
@@ -180,6 +204,9 @@ function AccountMenu() {
             <strong>{user.orgName}</strong>
             <span>{user.email}</span>
           </div>
+          <Link role="menuitem" to="/akun" onClick={() => setOpen(false)}>
+            Akun saya
+          </Link>
           {user.role === "gudang" && (
             <Link role="menuitem" to="/gudang" onClick={() => setOpen(false)}>
               Panel gudang

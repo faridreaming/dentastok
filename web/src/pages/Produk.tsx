@@ -129,7 +129,7 @@ function ProdukDetail({ data }: { data: ProductResponse }) {
   const zone = me.data?.cityZone.split(",")[0].trim();
 
   return (
-    <Layout page="produk" title={p.name} active={p.category.slug}>
+    <Layout page="produk" title={p.isActive ? p.name : `${p.name} (tidak dijual)`} active={p.category.slug}>
       <main className="wrap page produk">
         <Crumbs category={p.category} name={p.name} />
 
@@ -157,176 +157,204 @@ function ProdukDetail({ data }: { data: ProductResponse }) {
               )}
             </div>
 
-            <div className="info__price">
-              <div className="info__price-main">
-                <strong>{rupiah(p.price)}</strong>
-                <span>/ {p.unit}</span>
-              </div>
-              {p.subscriberPrice !== null && (
-                <div className="info__price-sub">
-                  <span className="badge">Harga langganan</span>
-                  <span>
-                    {rupiah(p.subscriberPrice)}{" "}
-                    {me.data?.isSubscriber ? "berlaku untuk lab Anda, potongan dihitung di keranjang" : "untuk lab yang memesan rutin"}
-                  </span>
+            {p.isActive ? (
+              <>
+                <div className="info__price">
+                  <div className="info__price-main">
+                    <strong>{rupiah(p.price)}</strong>
+                    <span>/ {p.unit}</span>
+                  </div>
+                  {p.subscriberPrice !== null && (
+                    <div className="info__price-sub">
+                      <span className="badge">Harga langganan</span>
+                      <span>
+                        {rupiah(p.subscriberPrice)}{" "}
+                        {me.data?.isSubscriber ? "berlaku untuk lab Anda, potongan dihitung di keranjang" : "untuk lab yang memesan rutin"}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <div className="info__stock">
-              <div className={"info__stock-row" + (info.level === "low" ? " stock--low" : info.level === "out" ? " stock--out" : "")}>
-                <Meter stock={p.stock} restockDate={p.restockDate} />
-                <strong>
-                  {info.level === "ok"
-                    ? `${p.stock} ${p.unit} tersedia di gudang Medan`
-                    : info.level === "low"
-                      ? `Sisa ${p.stock} ${p.unit} di gudang Medan`
-                      : p.restockDate
-                        ? `Stok habis, masuk lagi ${dateOnlyShort(p.restockDate)}`
-                        : "Stok habis"}
-                </strong>
-              </div>
-              <div className="info__stock-row info__stock-row--time">
-                {inStock ? (
-                  <>
-                    <Icon name="clock" />
-                    <Cutoff />
-                  </>
-                ) : (
-                  <>
-                    <Icon name="info-sm" />
-                    <span>
-                      {p.preorder ? "Bisa pre-order lewat WhatsApp. " : ""}
-                      Aktifkan pengingat, kami kabari lewat WhatsApp saat stok masuk.
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="qty">
-              <label className="qty__label" htmlFor="jumlah">
-                Jumlah
-              </label>
-              <div className="stepper">
-                <button
-                  className="stepper__btn"
-                  type="button"
-                  aria-label="Kurangi jumlah"
-                  disabled={!inStock || qty <= 1}
-                  onClick={() => setRaw(String(clamp(qty - 1)))}
-                >
-                  <Icon name="minus" />
-                </button>
-                <input
-                  className="stepper__input mono"
-                  id="jumlah"
-                  name="jumlah"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={max}
-                  value={inStock ? raw : "0"}
-                  disabled={!inStock}
-                  onChange={(e) => setRaw(e.target.value)}
-                  onBlur={() => setRaw(String(qty))}
-                />
-                <button
-                  className="stepper__btn"
-                  type="button"
-                  aria-label="Tambah jumlah"
-                  disabled={!inStock || qty >= max}
-                  onClick={() => setRaw(String(clamp(qty + 1)))}
-                >
-                  <Icon name="plus" />
-                </button>
-              </div>
-              <span className="qty__unit">{p.unit}</span>
-              <span className="qty__spacer" />
-              {inStock && (
-                <span className="qty__total">
-                  <span>Subtotal</span>
-                  <output htmlFor="jumlah" aria-live="polite">
-                    {rupiah(qty * p.price)}
-                  </output>
-                </span>
-              )}
-            </div>
-
-            <div className="info__actions">
-              {inStock ? (
-                <>
-                  <button
-                    className="btn btn--primary info__add"
-                    type="button"
-                    onClick={addToCart}
-                    disabled={add.isPending}
-                    aria-busy={add.isPending && !buying}
-                  >
-                    <Icon name="plus-white" />
-                    Tambah ke keranjang
-                  </button>
-                  <button className="btn btn--secondary info__buy" type="button" onClick={buyNow} disabled={add.isPending} aria-busy={buying}>
-                    Beli sekarang
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    className="btn btn--primary info__add"
-                    type="button"
-                    onClick={requestAlert}
-                    disabled={alertRequested || alert.isPending}
-                    aria-busy={alert.isPending}
-                  >
-                    {alertRequested ? (
+                <div className="info__stock">
+                  <div className={"info__stock-row" + (info.level === "low" ? " stock--low" : info.level === "out" ? " stock--out" : "")}>
+                    <Meter stock={p.stock} restockDate={p.restockDate} />
+                    <strong>
+                      {info.level === "ok"
+                        ? `${p.stock} ${p.unit} tersedia di gudang Medan`
+                        : info.level === "low"
+                          ? `Sisa ${p.stock} ${p.unit} di gudang Medan`
+                          : p.restockDate
+                            ? `Stok habis, masuk lagi ${dateOnlyShort(p.restockDate)}`
+                            : "Stok habis"}
+                    </strong>
+                  </div>
+                  <div className="info__stock-row info__stock-row--time">
+                    {inStock ? (
                       <>
-                        <Icon name="check-white" />
-                        Pengingat stok sudah aktif
+                        <Icon name="clock" />
+                        <Cutoff />
                       </>
                     ) : (
-                      "Kabari saat tersedia"
+                      <>
+                        <Icon name="info-sm" />
+                        <span>
+                          {p.preorder ? "Bisa pre-order lewat WhatsApp. " : ""}
+                          Aktifkan pengingat, kami kabari lewat WhatsApp saat stok masuk.
+                        </span>
+                      </>
                     )}
-                  </button>
-                  <Link className="btn btn--secondary info__buy" to={`/katalog/${p.category.slug}`}>
-                    Lihat produk lain
-                  </Link>
-                </>
-              )}
-            </div>
+                  </div>
+                </div>
 
-            <section className="panel ship" aria-labelledby="kirim-title">
-              <div className="ship__head">
-                <Icon name="truck-ink" size={18} />
-                <h2 id="kirim-title">{zone ? `Pengiriman ke ${zone}` : "Pengiriman dari gudang Medan"}</h2>
-                {me.data ? (
-                  <Link to="/checkout">Ubah</Link>
-                ) : (
-                  <Link to={`/masuk?next=${encodeURIComponent(location.pathname)}`}>Masuk</Link>
-                )}
-              </div>
-              {shipping.data ? (
-                <ul className="ship__list">
-                  {shipping.data.map((m) => (
-                    <li key={m.code}>
-                      <span className="ship__name">
-                        <strong>{m.name}</strong>
-                        <span>{m.eta}</span>
-                      </span>
-                      <span className="ship__cost">{rupiah(Number(m.cost))}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <ul className="ship__list">
-                  <li>
-                    <span className="ship__name">
-                      <span role={shipping.error ? "alert" : undefined}>{shipping.error ? shipping.error.message : "Memuat ongkir..."}</span>
+                <div className="qty">
+                  <label className="qty__label" htmlFor="jumlah">
+                    Jumlah
+                  </label>
+                  <div className="stepper">
+                    <button
+                      className="stepper__btn"
+                      type="button"
+                      aria-label="Kurangi jumlah"
+                      disabled={!inStock || qty <= 1}
+                      onClick={() => setRaw(String(clamp(qty - 1)))}
+                    >
+                      <Icon name="minus" />
+                    </button>
+                    <input
+                      className="stepper__input mono"
+                      id="jumlah"
+                      name="jumlah"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={max}
+                      value={inStock ? raw : "0"}
+                      disabled={!inStock}
+                      onChange={(e) => setRaw(e.target.value)}
+                      onBlur={() => setRaw(String(qty))}
+                    />
+                    <button
+                      className="stepper__btn"
+                      type="button"
+                      aria-label="Tambah jumlah"
+                      disabled={!inStock || qty >= max}
+                      onClick={() => setRaw(String(clamp(qty + 1)))}
+                    >
+                      <Icon name="plus" />
+                    </button>
+                  </div>
+                  <span className="qty__unit">{p.unit}</span>
+                  <span className="qty__spacer" />
+                  {inStock && (
+                    <span className="qty__total">
+                      <span>Subtotal</span>
+                      <output htmlFor="jumlah" aria-live="polite">
+                        {rupiah(qty * p.price)}
+                      </output>
                     </span>
-                  </li>
-                </ul>
-              )}
-            </section>
+                  )}
+                </div>
+
+                <div className="info__actions">
+                  {inStock ? (
+                    <>
+                      <button
+                        className="btn btn--primary info__add"
+                        type="button"
+                        onClick={addToCart}
+                        disabled={add.isPending}
+                        aria-busy={add.isPending && !buying}
+                      >
+                        <Icon name="plus-white" />
+                        Tambah ke keranjang
+                      </button>
+                      <button className="btn btn--secondary info__buy" type="button" onClick={buyNow} disabled={add.isPending} aria-busy={buying}>
+                        Beli sekarang
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="btn btn--primary info__add"
+                        type="button"
+                        onClick={requestAlert}
+                        disabled={alertRequested || alert.isPending}
+                        aria-busy={alert.isPending}
+                      >
+                        {alertRequested ? (
+                          <>
+                            <Icon name="check-white" />
+                            Pengingat stok sudah aktif
+                          </>
+                        ) : (
+                          "Kabari saat tersedia"
+                        )}
+                      </button>
+                      <Link className="btn btn--secondary info__buy" to={`/katalog/${p.category.slug}`}>
+                        Lihat produk lain
+                      </Link>
+                    </>
+                  )}
+                </div>
+
+                <section className="panel ship" aria-labelledby="kirim-title">
+                  <div className="ship__head">
+                    <Icon name="truck-ink" size={18} />
+                    <h2 id="kirim-title">{zone ? `Pengiriman ke ${zone}` : "Pengiriman dari gudang Medan"}</h2>
+                    {me.data ? (
+                      <Link to="/checkout">Ubah</Link>
+                    ) : (
+                      <Link to={`/masuk?next=${encodeURIComponent(location.pathname)}`}>Masuk</Link>
+                    )}
+                  </div>
+                  {shipping.data ? (
+                    <ul className="ship__list">
+                      {shipping.data.map((m) => (
+                        <li key={m.code}>
+                          <span className="ship__name">
+                            <strong>{m.name}</strong>
+                            <span>{m.eta}</span>
+                          </span>
+                          <span className="ship__cost">{rupiah(Number(m.cost))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul className="ship__list">
+                      <li>
+                        <span className="ship__name">
+                          <span role={shipping.error ? "alert" : undefined}>{shipping.error ? shipping.error.message : "Memuat ongkir..."}</span>
+                        </span>
+                      </li>
+                    </ul>
+                  )}
+                </section>
+              </>
+            ) : (
+              <div className="info__archived" role="status">
+                <span className="info__archived-icon">
+                  <Icon name="info" size={20} />
+                </span>
+                <div className="info__archived-text">
+                  <strong>Produk ini sudah tidak dijual</strong>
+                  <p>
+                    DentaStok tidak lagi menyediakan {p.shortName}, jadi produk ini tidak bisa dimasukkan ke keranjang. Halaman ini tetap ada
+                    supaya spesifikasi dan ulasan lab masih bisa dibaca.
+                  </p>
+                  <div className="info__archived-actions">
+                    <Link className="btn btn--primary" to={`/katalog/${p.category.slug}`}>
+                      Lihat {p.category.name} lainnya
+                      <Icon name="arrow-white" />
+                    </Link>
+                    {me.data && (
+                      <Link className="btn btn--secondary" to="/riwayat">
+                        Riwayat pesanan
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

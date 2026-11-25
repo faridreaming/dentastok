@@ -149,6 +149,21 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .info__stock-row--time img { opacity: .9; }
 .stepper__input:disabled { color: var(--muted); }
 
+/* SPA: produk diarsipkan (tidak dijual lagi) */
+.info__archived { display: flex; align-items: flex-start; gap: 14px; margin-top: 4px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--ink-2); border-radius: var(--radius); }
+.info__archived-icon { width: 40px; height: 40px; flex: none; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--tint); }
+.info__archived-icon img { width: 20px; height: 20px; }
+.info__archived-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 1px; }
+.info__archived-text strong { font-size: 17px; font-weight: 600; line-height: 1.4; }
+.info__archived-text p { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.info__archived-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
+.info__archived-actions .btn { height: 46px; }
+@media (max-width: 760px) {
+  .info__archived { padding: 16px; gap: 12px; }
+  .info__archived-icon { display: none; }
+  .info__archived-actions .btn { flex: 1 1 100%; }
+}
+
 @media (max-width: 1200px) {
   .detail { gap: 40px; }
   .desc { gap: 48px; }

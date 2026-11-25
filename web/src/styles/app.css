@@ -25,3 +25,4 @@
 @media (max-width: 760px) {
   .mainbar__link.is-active.mainbar__link--hide-sm { display: none; }
 }
+.catnav .wrap { min-height: 48px; }

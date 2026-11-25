@@ -42,6 +42,15 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline
 .receipt__invoice { margin-left: 12px; font-weight: 500; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .receipt__more { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--tint); font-size: 14px; font-weight: 500; color: var(--ink-2); }
 
+/* SPA: pesanan dibatalkan dan tautan pembatalan */
+.receipt__badge--cancel { background: var(--tint); }
+.receipt__badge--cancel img { width: 26px; height: 26px; }
+.receipt__head h1:focus { outline: 0; }
+.receipt__head h1:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 2px; }
+.receipt__cancel { max-width: 760px; margin-top: -8px; text-align: center; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.receipt__cancel button { font-size: inherit; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.receipt__cancel button:hover { color: var(--danger); }
+
 /* Responsif */
 @media (max-width: 760px) {
   .page.done { padding-top: 28px; padding-bottom: 56px; gap: 20px; }

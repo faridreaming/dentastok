@@ -1,32 +1,12 @@
-import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { Router } from "express";
-import multer from "multer";
 import { z } from "zod";
 import { requireUser } from "../auth.js";
 import { query, queryOne, transaction } from "../db.js";
 import { HttpError, notFound, parse } from "../http.js";
 import { iso } from "../mappers.js";
+import { photoUpload, removeFiles } from "../upload.js";
 
-export const UPLOAD_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../uploads");
-const REVIEW_DIR = path.join(UPLOAD_DIR, "reviews");
-fs.mkdirSync(REVIEW_DIR, { recursive: true });
-
-const EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
-
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: REVIEW_DIR,
-    filename: (_req, file, cb) => cb(null, crypto.randomBytes(12).toString("hex") + (EXT[file.mimetype] ?? ".jpg")),
-  }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
-  fileFilter: (_req, file, cb) => {
-    if (EXT[file.mimetype]) cb(null, true);
-    else cb(new HttpError(400, "Foto harus JPG, PNG, atau WEBP."));
-  },
-});
+const upload = photoUpload("reviews", 5);
 
 export const reviewsRouter = Router();
 reviewsRouter.use("/reviews", requireUser);
@@ -44,10 +24,6 @@ const reviewSchema = z.object({
     .transform((v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]))
     .pipe(z.array(z.enum(TAGS))),
 });
-
-function removeFiles(files: Express.Multer.File[] | undefined) {
-  for (const f of files ?? []) fs.rm(f.path, { force: true }, () => {});
-}
 
 reviewsRouter.post("/reviews", upload.array("photos", 5), async (req, res) => {
   const files = req.files as Express.Multer.File[] | undefined;

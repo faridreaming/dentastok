@@ -5,6 +5,7 @@ import { Layout } from "../components/Layout";
 import { ProductCard } from "../components/ProductCard";
 import { Icon, LoadState } from "../components/ui";
 import { api, ApiError, type Category, type Product } from "../lib/api";
+import { Stagger } from "../components/Motion";
 
 interface Facet { value: string; count: number }
 
@@ -273,11 +274,15 @@ export function Katalog() {
               </div>
 
               {d.items.length > 0 ? (
-                <div className="results__grid" style={list.isPlaceholderData ? { opacity: 0.6 } : undefined}>
+                <Stagger
+                  className="results__grid"
+                  style={list.isPlaceholderData ? { opacity: 0.6 } : undefined}
+                  animateKey={d.items.map((p) => p.id).join(",")}
+                >
                   {d.items.map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}
-                </div>
+                </Stagger>
               ) : (
                 <div className="results__empty">
                   {hasFilters ? (

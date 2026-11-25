@@ -7,11 +7,14 @@ import { loadUser } from "./auth.js";
 import { dbConfig, pool } from "./db.js";
 import { errorHandler, HttpError } from "./http.js";
 import { adminRouter } from "./routes/admin.js";
+import { adminCatalogRouter } from "./routes/adminCatalog.js";
+import { reportRouter } from "./routes/report.js";
 import { authRouter } from "./routes/auth.js";
 import { cartRouter } from "./routes/cart.js";
 import { catalogRouter } from "./routes/catalog.js";
 import { ordersRouter } from "./routes/orders.js";
-import { reviewsRouter, UPLOAD_DIR } from "./routes/reviews.js";
+import { reviewsRouter } from "./routes/reviews.js";
+import { UPLOAD_DIR } from "./upload.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIST = path.resolve(here, "../../web/dist");
@@ -28,7 +31,7 @@ api.get("/health", async (_req, res) => {
   await pool.query("SELECT 1");
   res.json({ ok: true, database: dbConfig.database });
 });
-api.use(authRouter, catalogRouter, cartRouter, ordersRouter, reviewsRouter, adminRouter);
+api.use(authRouter, catalogRouter, cartRouter, ordersRouter, reviewsRouter, adminRouter, adminCatalogRouter, reportRouter);
 api.use((_req, _res, next) => next(new HttpError(404, "Endpoint tidak ditemukan.")));
 app.use("/api", api);
 

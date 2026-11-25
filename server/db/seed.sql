@@ -3,14 +3,14 @@
 -- __HASH_SEJAHTERA__, __HASH_PRIMA__, __HASH_MANDIRI__ dan __HASH_GUDANG__ diganti oleh skrip setup
 -- dengan hash bcrypt dari kata sandi demo (lihat README).
 
-INSERT INTO categories (id, slug, name, description, photo, sort_order) VALUES
- (1, 'gips',   'Gips',            'Dental stone dan plaster untuk model kerja, model studi, dan die. Semua stok tersimpan di gudang Medan.', '/img/gips.jpg', 1),
- (2, 'wax',    'Wax',             'Wax sheet, base plate, dan inlay wax untuk pola dan gigi tiruan.', '/img/wax.jpg', 2),
- (3, 'bur',    'Bur & Disk',      'Bur diamond dan tungsten carbide untuk pengerjaan lab.', '/img/bur.jpg', 3),
- (4, 'pmma',   'PMMA & Zirkonia', 'Disk PMMA dan zirkonia 98 mm untuk milling CAD/CAM.', '/img/pmma.jpg', 4),
- (5, 'cetak',  'Bahan Cetak',     'Alginat dan silikon untuk mencetak rahang.', '/img/alginat.jpg', 5),
- (6, 'sarung', 'Sarung Tangan',   'Sarung tangan nitril dan lateks sekali pakai.', '/img/sarung-tangan.jpg', 6),
- (7, 'poles',  'Poles',           'Pasta dan sikat poles untuk akrilik dan logam.', '/img/poles.jpg', 7);
+INSERT INTO categories (id, slug, name, description, photo, photo_zoom, photo_x, photo_y, sort_order) VALUES
+ (1, 'gips',   'Gips',            'Dental stone dan plaster untuk model kerja, model studi, dan die. Semua stok tersimpan di gudang Medan.', '/img/gips.jpg', 1.90, 0.72, 0.73, 1),
+ (2, 'wax',    'Wax',             'Wax sheet, base plate, dan inlay wax untuk pola dan gigi tiruan.', '/img/wax.jpg', 1.55, 0.63, 0.37, 2),
+ (3, 'bur',    'Bur & Disk',      'Bur diamond dan tungsten carbide untuk pengerjaan lab.', '/img/bur.jpg', 1.10, 0.55, 0.45, 3),
+ (4, 'pmma',   'PMMA & Zirkonia', 'Disk PMMA dan zirkonia 98 mm untuk milling CAD/CAM.', '/img/pmma.jpg', 1.00, 0.50, 0.50, 4),
+ (5, 'cetak',  'Bahan Cetak',     'Alginat dan silikon untuk mencetak rahang.', '/img/alginat.jpg', 1.00, 0.50, 0.50, 5),
+ (6, 'sarung', 'Sarung Tangan',   'Sarung tangan nitril dan lateks sekali pakai.', '/img/sarung-tangan.jpg', 1.00, 0.50, 0.50, 6),
+ (7, 'poles',  'Poles',           'Pasta dan sikat poles untuk akrilik dan logam.', '/img/poles.jpg', 1.00, 0.50, 0.50, 7);
 
 INSERT INTO shipping_methods (code, name, eta, cost, sort_order) VALUES
  ('instan',  'Kurir instan dalam kota', 'Tiba hari ini, 17.00 sampai 20.00', 25000, 1),
@@ -217,3 +217,7 @@ INSERT INTO review_photos (review_id, path, sort_order) VALUES
 
 -- Keranjang Lab Gigi Sejahtera, sama seperti di mockup
 INSERT INTO cart_items (user_id, product_id, qty) VALUES (1, 1, 2), (1, 7, 3), (1, 12, 1);
+
+-- Tanggal bergabung akun demo
+UPDATE users SET created_at = NOW() - INTERVAL 200 DAY WHERE id IN (1, 4);
+UPDATE users SET created_at = NOW() - INTERVAL 70 DAY WHERE id IN (2, 3);

@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation } from "react-router";
 import { Layout } from "./components/Layout";
 import { LoadState } from "./components/ui";
 import { useMe } from "./lib/hooks";
+import { Akun } from "./pages/Akun";
 import { Bantuan } from "./pages/Bantuan";
 import { Beranda } from "./pages/Beranda";
 import { Checkout } from "./pages/Checkout";
@@ -72,6 +73,7 @@ export function App() {
         <Route path="/riwayat" element={<RequireAuth><Riwayat /></RequireAuth>} />
         <Route path="/ulasan/:orderId" element={<RequireAuth><Ulasan /></RequireAuth>} />
         <Route path="/ulasan/terkirim/:reviewId" element={<RequireAuth><UlasanTerkirim /></RequireAuth>} />
+        <Route path="/akun" element={<RequireAuth><Akun /></RequireAuth>} />
         <Route path="/gudang" element={<RequireAuth role="gudang"><Gudang /></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -51,8 +51,12 @@ const addSchema = z.object({
 
 cartRouter.post("/cart/items", async (req, res) => {
   const body = parse(addSchema, req.body);
-  const p = await queryOne<{ stock: number; short_name: string }>("SELECT stock, short_name FROM products WHERE id = ?", [body.productId]);
+  const p = await queryOne<{ stock: number; short_name: string; is_active: number }>(
+    "SELECT stock, short_name, is_active FROM products WHERE id = ?",
+    [body.productId],
+  );
   if (!p) throw notFound("Produk tidak ditemukan.");
+  if (!p.is_active) throw new HttpError(409, `${p.short_name} sudah tidak dijual.`);
   if (p.stock <= 0) throw new HttpError(409, `${p.short_name} sedang habis.`);
   const existing = await queryOne<{ qty: number }>("SELECT qty FROM cart_items WHERE user_id = ? AND product_id = ?", [
     req.user!.id,

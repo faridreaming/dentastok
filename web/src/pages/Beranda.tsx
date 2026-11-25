@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
+import { useRef } from "react";
 import { Layout } from "../components/Layout";
+import { Stagger } from "../components/Motion";
+import { useHeadlineReveal, useMeterFill } from "../lib/motion";
 import { ProductCard } from "../components/ProductCard";
 import { useToast } from "../components/Toast";
 import { Icon, LoadState, Meter, ProductPhoto } from "../components/ui";
@@ -17,16 +20,20 @@ interface HomeData {
 }
 
 export function Beranda() {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const me = useMe();
   const home = useQuery({ queryKey: ["home", me.data?.id ?? 0], queryFn: () => api.get<HomeData>("/home") });
   const d = home.data;
+  useHeadlineReveal(titleRef);
+  useMeterFill(boardRef, [d?.updatedAt]);
 
   return (
     <Layout page="beranda">
       <main className="wrap page home">
         <section className="hero">
           <div className="hero__copy">
-            <h1 className="hero__title">Stok bahan lab, terlihat sebelum Anda memesan.</h1>
+            <h1 className="hero__title" ref={titleRef}>Stok bahan lab, terlihat sebelum Anda memesan.</h1>
             <p className="hero__lead">
               Katalog khusus laboratorium dan klinik gigi. Cek ketersediaan di gudang Medan, pesan dari ponsel, dan terima di hari yang sama.
             </p>
@@ -41,7 +48,7 @@ export function Beranda() {
             </div>
           </div>
 
-          <div className="panel stockboard" aria-labelledby="stok-title">
+          <div className="panel stockboard" aria-labelledby="stok-title" ref={boardRef}>
             <div className="stockboard__head">
               <img src="/icons/dot-green.svg" width={8} height={8} alt="" />
               <h2 id="stok-title">Stok gudang Medan</h2>
@@ -87,7 +94,7 @@ export function Beranda() {
           <nav className="panel cats" aria-label="Kategori bahan">
             {(d?.categories ?? []).slice(0, 6).map((c) => (
               <Link key={c.slug} to={`/katalog/${c.slug}`}>
-                <ProductPhoto photo={{ src: c.photo, ...CATEGORY_CROP[c.slug] }} />
+                <ProductPhoto photo={c.photo} />
                 <div className="cats__text">
                   <strong>{c.name}</strong>
                   <span>{c.productCount} produk</span>
@@ -110,25 +117,14 @@ export function Beranda() {
               <Icon name="arrow-green" />
             </Link>
           </div>
-          <div className="product-grid">
+          <Stagger className="product-grid" animateKey={d?.popular.map((p) => p.id).join(",") ?? ""}>
             {d?.popular.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
+          </Stagger>
         </section>
       </main>
     </Layout>
   );
 }
-
-/** Crop foto kategori, mengikuti mockup. */
-const CATEGORY_CROP: Record<string, { zoom: number; x: number; y: number }> = {
-  gips: { zoom: 1.9, x: 0.72, y: 0.73 },
-  wax: { zoom: 1.55, x: 0.63, y: 0.37 },
-  bur: { zoom: 1.1, x: 0.55, y: 0.45 },
-  pmma: { zoom: 1, x: 0.5, y: 0.5 },
-  cetak: { zoom: 1, x: 0.5, y: 0.5 },
-  sarung: { zoom: 1, x: 0.5, y: 0.5 },
-  poles: { zoom: 1, x: 0.5, y: 0.5 },
-};
 
 function ReorderSection({ items, orgName }: { items: HomeData["reorder"]; orgName: string }) {
   const add = useAddToCart();
