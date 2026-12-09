@@ -5,8 +5,16 @@ import { fileURLToPath } from "node:url";
 import multer from "multer";
 import { HttpError } from "./http.js";
 
-/** Folder server/uploads. Isinya disajikan di /uploads. */
-export const UPLOAD_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../uploads");
+/**
+ * Folder foto unggahan, disajikan di /uploads.
+ * Lokal: server/uploads. Di hosting: UPLOAD_DIR, atau <volume>/uploads bila ada volume Railway
+ * (RAILWAY_VOLUME_MOUNT_PATH), supaya foto tidak hilang saat deploy ulang.
+ */
+export const UPLOAD_DIR = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : process.env.RAILWAY_VOLUME_MOUNT_PATH
+    ? path.join(process.env.RAILWAY_VOLUME_MOUNT_PATH, "uploads")
+    : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../uploads");
 
 const EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
 

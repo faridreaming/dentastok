@@ -6,7 +6,7 @@ Repo ini berisi dua versi:
 
 | Folder | Isi | Jalan di |
 |--------|-----|----------|
-| `web/` + `server/` | Aplikasi lengkap: SPA React + API Express + database MySQL | Laptop (lokal) |
+| `web/` + `server/` | Aplikasi lengkap: SPA React + API Express + database MySQL | Laptop (lokal) dan Railway |
 | `docs/` | Versi HTML statis yang sama persis dengan mockup Figma | GitHub Pages: https://faridreaming.github.io/dentastok/ |
 
 ## Fitur aplikasi lengkap
@@ -87,6 +87,31 @@ web/
   src/pages/     satu komponen per halaman
   src/styles/    style.css bersama + CSS per halaman
 ```
+
+## Hosting di Railway
+
+Aplikasi lengkap (Node.js + MySQL) di-hosting di [Railway](https://railway.com). Tidak perlu file konfigurasi khusus: Railway menjalankan `npm run build` lalu `npm start`. Saat pertama nyala, `npm start` otomatis membuat tabel dan data contoh bila database masih kosong, dan tidak menyentuh data yang sudah ada pada nyala berikutnya.
+
+1. Push repo ini ke GitHub.
+2. Di Railway: **New Project → Deploy from GitHub repo → faridreaming/dentastok**.
+3. Di proyek yang sama: **+ New → Database → MySQL**.
+4. Buka service aplikasi → **Variables**, tambahkan:
+   ```
+   DATABASE_URL=${{MySQL.MYSQL_URL}}
+   ```
+   (`MySQL` adalah nama service database. Sesuaikan bila namanya lain.)
+5. Service aplikasi → klik kanan → **Attach volume**, mount path `/data`. Foto produk dan ulasan yang diunggah disimpan di sini supaya tidak hilang saat deploy ulang.
+6. Service aplikasi → **Settings → Networking → Generate Domain**. Situs bisa dibuka di alamat `*.up.railway.app` itu.
+
+Variabel yang dibaca server: `DATABASE_URL` atau `MYSQL_URL`, atau `MYSQLHOST`/`MYSQLPORT`/`MYSQLUSER`/`MYSQLPASSWORD`/`MYSQLDATABASE`, lalu `DB_*` dari `server/.env` untuk lokal. Folder unggahan: `UPLOAD_DIR`, atau `<volume>/uploads` otomatis bila volume terpasang.
+
+Untuk mengembalikan data hosting ke kondisi awal, jalankan dari laptop dengan alamat publik database (MySQL → Variables → `MYSQL_PUBLIC_URL`):
+
+```powershell
+$env:DATABASE_URL="<isi MYSQL_PUBLIC_URL>"; npm run db:setup
+```
+
+Paket gratis Railway membuat layanan tidur saat tidak dipakai, jadi buka situsnya beberapa detik sebelum presentasi supaya sudah bangun.
 
 ## GitHub Pages
 

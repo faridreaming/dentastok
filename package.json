@@ -2,16 +2,22 @@
   "name": "dentastok",
   "private": true,
   "description": "DentaStok: toko daring bahan habis pakai lab dan klinik gigi (SPA React + API Express + MySQL)",
-  "workspaces": ["server", "web"],
+  "workspaces": [
+    "server",
+    "web"
+  ],
   "scripts": {
     "setup": "npm install && npm run db:setup",
     "db:setup": "npm --workspace server run db:setup",
     "dev": "concurrently -k -n api,web -c green,blue \"npm --workspace server run dev\" \"npm --workspace web run dev\"",
     "build": "npm --workspace web run build",
-    "start": "npm run build && npm --workspace server run start",
+    "start": "node scripts/start.mjs",
     "check": "npm --workspace server run check && npm --workspace web run check"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

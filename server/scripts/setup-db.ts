@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
 import mysql from "mysql2/promise";
 import { dbConfig } from "../src/db.js";
+import { UPLOAD_DIR } from "../src/upload.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (f: string) => fs.readFileSync(path.join(here, "../db", f), "utf8");
@@ -36,6 +37,17 @@ async function main() {
     `CREATE DATABASE IF NOT EXISTS \`${dbConfig.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
   );
   await conn.query(`USE \`${dbConfig.database}\``);
+
+  // --if-empty: hanya isi database yang masih kosong (dipakai otomatis saat server hosting dinyalakan)
+  if (process.argv.includes("--if-empty")) {
+    const [rows]: any = await conn.query("SHOW TABLES LIKE 'products'");
+    if (rows.length) {
+      console.log(`Database "${dbConfig.database}" sudah berisi data, setup dilewati.`);
+      await conn.end();
+      return;
+    }
+    console.log(`Database "${dbConfig.database}" masih kosong, mengisi data awal ...`);
+  }
   await conn.query("SET time_zone = '+07:00'");
 
   console.log("Membuat tabel ...");
@@ -58,7 +70,7 @@ async function main() {
 
   // Hapus foto unggahan lama (ulasan dan produk) karena tabelnya sudah diisi ulang
   for (const dir of ["reviews", "products", "categories"]) {
-    const uploads = path.join(here, "../uploads", dir);
+    const uploads = path.join(UPLOAD_DIR, dir);
     if (process.env.KEEP_UPLOADS !== "1" && fs.existsSync(uploads)) {
       for (const f of fs.readdirSync(uploads)) fs.rmSync(path.join(uploads, f), { force: true });
     }

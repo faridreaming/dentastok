@@ -3,13 +3,35 @@ import mysql from "mysql2/promise";
 
 config({ path: new URL("../.env", import.meta.url), quiet: true });
 
-export const dbConfig = {
-  host: process.env.DB_HOST || "127.0.0.1",
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "dentastok",
-};
+/**
+ * Konfigurasi koneksi. Urutan prioritas:
+ * 1. DATABASE_URL atau MYSQL_URL (mis. di Railway: DATABASE_URL = ${{MySQL.MYSQL_URL}})
+ * 2. MYSQLHOST, MYSQLPORT, MYSQLUSER, MYSQLPASSWORD, MYSQLDATABASE (variabel bawaan Railway)
+ * 3. DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME dari server/.env (lokal)
+ */
+function readDbConfig() {
+  const url = process.env.DATABASE_URL || process.env.MYSQL_URL;
+  if (url) {
+    const u = new URL(url);
+    return {
+      host: u.hostname,
+      port: Number(u.port || 3306),
+      user: decodeURIComponent(u.username),
+      password: decodeURIComponent(u.password),
+      database: decodeURIComponent(u.pathname.replace(/^\//, "")) || "dentastok",
+    };
+  }
+  const env = process.env;
+  return {
+    host: env.MYSQLHOST || env.DB_HOST || "127.0.0.1",
+    port: Number(env.MYSQLPORT || env.DB_PORT || 3306),
+    user: env.MYSQLUSER || env.DB_USER || "root",
+    password: env.MYSQLPASSWORD ?? env.DB_PASSWORD ?? "",
+    database: env.MYSQLDATABASE || env.DB_NAME || "dentastok",
+  };
+}
+
+export const dbConfig = readDbConfig();
 
 export const pool = mysql.createPool({
   ...dbConfig,
